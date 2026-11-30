@@ -1,1 +1,29 @@
-[]
+[
+  {
+    "id": 1,
+    "títol": "Pràctica 1",
+    "assignatura": "RS",
+    "estat": "pendent",
+    "data_límit": "2026-12-10"
+  },
+  {
+    "id": 2,
+    "títol": "Examen parcial",
+    "assignatura": "SO",
+    "estat": "pendent",
+    "data_límit": "2026-12-03"
+  },
+  {
+    "id": 3,
+    "títol": "Entrega projecte",
+    "assignatura": "TQS",
+    "estat": "pendent",
+    "data_límit": "2026-11-25"
+  },
+  {
+    "id": 4,
+    "títol": "Apunts teoria",
+    "assignatura": "RS",
+    "estat": "completada"
+  }
+]
