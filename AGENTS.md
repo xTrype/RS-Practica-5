@@ -1,32 +1,37 @@
 # AGENTS.md — Directives per a OpenCode
 
-## Entorn i Stack Tècnic
-- Llenguatge: Python 3.11+
-- Interfície: Línia de comandes (CLI) amb mòdul `argparse` o `cmd`  
-- Manteniment de Dades: Fitxer JSON local (`data/tasks.json`)
+## Entorn del projecte
 
-## Comandes de Desenvolupament
-- Executar aplicació: `python3 src/tasks_app.py`
-- Executar tots els tests: `python3 -m pytest test`
-- Executar test únic: `python3 -m pytest test/test_tasks_app.py`
+- Treballa amb OpenCode dins del contenidor de desenvolupament Docker del projecte, amb Python 3.11.
+- `tasks_app` és una aplicació de línia d'ordres amb `argparse` que desa el registre a `data/tasks.json`.
+- Consulta [SPECIFICATIONS.md](./SPECIFICATIONS.md) per al comportament esperat i [TASKS.md](./TASKS.md) per al pla de treball.
 
-## Convencions de Codi
-- Estil: PEP8.
-- Idioma del codi i comentaris: Català (mantenir consistència en noms de variables).
+## Comandes de desenvolupament
 
-## Directives per a les proves de dates
-- Les proves amb dates límit han de ser deterministes: han de fixar la data de referència amb la variable d'entorn `TASKS_TODAY` (format `YYYY-MM-DD`) i no han de dependre de la data real del sistema.
-- Les proves no han d'alterar les dades originals de l'aplicació: han d'operar sobre una còpia aïllada de `data/tasks.json` (per exemple, dins de `tmp_path`) i restaurar qualsevol fitxer modificat.
+Executa les comandes des de l'arrel del repositori.
 
-## Regles de Gestió de Tasques (`TASKS.md`)
-1. Llegeix `TASKS.md` i identifica la següent tasca amb estat `[ ]`.
-2. Canvia l'estat de la tasca actual a `[/]` abans d'iniciar la codificació.
-3. Executa ÚNICAMENT una sola tasca per torn.
-4. Verifica que el codi compleixi els requisits i escenaris Gherkin de `SPECIFICATIONS.md`.
-5. Quan estigui completada i verificada, canvia l'estat a `[x]`.
-6. Atura't i demana confirmació a l'usuari abans de passar a la següent tasca.
+- Mostrar l'ajuda amb `python3 src/tasks_app.py --help`.
+- Consultar el registre amb `python3 src/tasks_app.py list`.
+- Executar totes les proves amb `python3 -m pytest test`.
+- Executar el fitxer de proves d'integració amb `python3 -m pytest test/test_tasks_app.py`.
 
-## Restriccions de Desenvolupament
-- No instal·lis llibreries externes no autoritzades.
-- No modifiquis fitxers de configuració fora de `src/` i `test/`
+## Flux de treball
 
+1. Llegeix `TASKS.md` i selecciona la primera tasca pendent `[ ]` amb les dependències completades. Si totes estan completades, comunica-ho i atura't.
+2. Marca la tasca com a `[/]` abans de començar.
+3. Implementa una sola tasca per torn. Limita els canvis al seu abast.
+4. Verifica els requisits RF i els escenaris GS vinculats a la tasca amb les proves corresponents. Si alguna prova falla, mantén l'estat `[/]` fins que la tasca quedi verificada.
+5. Marca la tasca amb `[x]` quan estigui completada i verificada. Vincula el commit a l'identificador de la tasca.
+6. Resumeix el canvi i les proves executades. Atura't i demana confirmació abans de passar a la tasca següent.
+
+## Convencions i proves
+
+- Segueix PEP 8 i mantén el català i les convencions dels noms existents al codi i als comentaris.
+- Aïlla les proves que fan servir `data/tasks.json` amb `tmp_path`. El registre original queda fora de l'entorn de prova.
+- Fixa la data de referència amb `TASKS_TODAY` en format `YYYY-MM-DD` quan l'escenari depengui dels venciments.
+- Per a `GS-22`, executa la prova amb `TASKS_TODAY` sense definir per verificar l'ús de la data del sistema.
+
+## Límits de desenvolupament
+
+- Instal·la biblioteques externes només amb autorització.
+- Limita els canvis de configuració als directoris `src/` i `test/` i a l'abast de la tasca.

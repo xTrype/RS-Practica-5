@@ -2,7 +2,6 @@ import argparse
 import json
 import os
 import re
-import sys
 from datetime import date
 from pathlib import Path
 
@@ -62,21 +61,6 @@ def etiqueta_tasca(tasca, avui):
     if dies <= 6:
         return ETIQUETA_URGENT
     return ""
-
-
-def te_combinacio_resum_filtres(arguments):
-    return (
-        bool(arguments)
-        and arguments[0] == "list"
-        and "--summary" in arguments
-        and any(
-            argument == "--subject"
-            or argument.startswith("--subject=")
-            or argument == "--keyword"
-            or argument.startswith("--keyword=")
-            for argument in arguments
-        )
-    )
 
 
 def carregar_tasques():
@@ -232,6 +216,7 @@ def construir_parser():
     parser = argparse.ArgumentParser(
         prog="tasks_app",
         description="Gestor de tasques acadèmiques.",
+        allow_abbrev=False,
     )
     comandaments = parser.add_subparsers(
         dest="comandament",
@@ -240,6 +225,7 @@ def construir_parser():
     afegir = comandaments.add_parser(
         "add",
         help="Crea una nova tasca.",
+        allow_abbrev=False,
     )
     afegir.add_argument(
         "--title",
@@ -258,6 +244,7 @@ def construir_parser():
     editar = comandaments.add_parser(
         "edit",
         help="Modifica una tasca existent.",
+        allow_abbrev=False,
     )
     editar.add_argument(
         "--id",
@@ -284,6 +271,7 @@ def construir_parser():
     finalitzar = comandaments.add_parser(
         "complete",
         help="Marca una tasca com a completada.",
+        allow_abbrev=False,
     )
     finalitzar.add_argument(
         "--id",
@@ -294,6 +282,7 @@ def construir_parser():
     llistat = comandaments.add_parser(
         "list",
         help="Mostra totes les tasques registrades.",
+        allow_abbrev=False,
     )
     llistat.add_argument(
         "--summary",
@@ -312,9 +301,6 @@ def construir_parser():
 
 
 def main():
-    if te_combinacio_resum_filtres(sys.argv[1:]):
-        print(MISSATGE_RESUM_FILTRES)
-        return
     arguments = construir_parser().parse_args()
     if arguments.comandament == "add":
         afegir_tasca(arguments.title, arguments.subject, arguments.due)
@@ -329,7 +315,12 @@ def main():
     elif arguments.comandament == "complete":
         completar_tasca(arguments.id)
     elif arguments.comandament == "list":
-        if arguments.summary:
+        hi_ha_filtres = (
+            arguments.subject is not None or arguments.keyword is not None
+        )
+        if arguments.summary and hi_ha_filtres:
+            print(MISSATGE_RESUM_FILTRES)
+        elif arguments.summary:
             mostrar_resum()
         else:
             llistar_tasques(arguments.subject, arguments.keyword)

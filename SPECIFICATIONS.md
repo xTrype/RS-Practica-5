@@ -1,26 +1,13 @@
-# SPECIFICATIONS.md — Sistema Tasks_app (v3.0)
+# SPECIFICATIONS.md — Tasks_app
 
-## 1. Visió General
-Tasks_app és una eina CLI lleugera per ajudar als estudiants a gestionar les seves tasques acadèmiques diàries.
+## 1. Visió general
 
-La versió 2.0 va afegir la data límit, la modificació i la finalització de tasques i la identificació de tasques urgents i caducades, mantenint la compatibilitat amb les dades generades al sprint 1. La versió 3.0 afegeix el resum estadístic, el filtratge per assignatura i la cerca per paraula clau al títol, sense modificar els formats ni les dades dels sprints anteriors.
+`tasks_app` és una aplicació de línia de comandes per gestionar tasques acadèmiques. Desa el registre localment a `data/tasks.json`. En tres sprints incorpora la creació i el llistat, la gestió de terminis i les consultes amb resum o filtres.
 
-## 2. User Stories (Històries d'Usuari)
-- US-01: Com a estudiant, vull afegir una tasca amb títol i assignatura per tal de recordar els meus deures.
-- US-02: Com a estudiant, vull veure la llista de tasques pendents per tal d'organitzar el meu temps.
-- US-03: Com a estudiant, vull assignar una data límit a una tasca per tal de planificar el meu temps d'estudi.
-- US-04: Com a estudiant, vull modificar el títol, l'assignatura, la data límit i l'estat d'una tasca per tal de corregir-la sense perdre'n l'identificador.
-- US-05: Com a estudiant, vull marcar una tasca com a completada per tal de seguir el progrés dels meus deures.
-- US-06: Com a estudiant, vull veure les etiquetes `[CADUCADA]` i `[URGENT]` per tal de prioritzar les tasques que requereixen atenció immediata.
-- US-07: Com a estudiant, vull rebre missatges d'error clars per tal de corregir les dades invàlides sense perdre les tasques desades.
-- US-08: Com a estudiant, vull disposar d'una data de referència controlada per tal de comprovar les etiquetes de manera reproducible.
-- US-09: Com a estudiant, vull veure un resum estadístic de les meves tasques per tal de conèixer ràpidament el meu estat general.
-- US-10: Com a estudiant, vull filtrar les tasques per assignatura per tal de treballar només amb una matèria concreta.
-- US-11: Com a estudiant, vull cercar tasques per paraula clau al títol per tal de localitzar ràpidament una tasca concreta.
-- US-12: Com a estudiant, vull combinar el filtre d'assignatura i la cerca per paraula clau per tal d'obtenir resultats més precisos.
-- US-13: Com a estudiant, vull rebre missatges clars quan una consulta no tingui coincidències o quan el resum es combini amb filtres per tal d'entendre el resultat obtingut.
+## 2. Model de dades
 
-## 3. Model de Dades (Mermaid)
+El fitxer `data/tasks.json` conté una llista de tasques.
+
 ```mermaid
 classDiagram
     class Tasca {
@@ -30,331 +17,144 @@ classDiagram
         +string estat
         +string data_límit
     }
+    note for Tasca "data_límit és opcional"
 ```
 
-`data_límit` és un camp opcional que s'emmagatzema amb format `YYYY-MM-DD`. Les tasques del sprint 1 que no contenen aquest camp s'interpreten com a tasques sense data límit (RF-08 i RF-09). L'estat pren els valors `pendent` o `completada`.
-
-## 4. Requisits
-Els requisits RF-01 a RF-04 del sprint 1 es conserven sense canvis.
-- RF-01 : El sistema tasks_app ha de guardar les tasques en un fitxer JSON de persistència local.
-- RF-02 : Si el fitxer `data/tasks.json` no existeix, el sistema tasks_app ha de crear `data/tasks.json`  inicialitzat amb una llista JSON buida ([])
-- RF-03 : El sistema tasks_app ha de proveir a l'estudiant la capacitat de crear una nova tasca amb estat 'pendent' mitjançant el comandament add --title <títol> --subject <assignatura>.
-- RF-04: El sistema tasks_app ha de proveir a l’estudiant la capacitat de visualitzar totes les tasques registrades (incloent-hi el seu ID, títol, assignatura i estat) mitjançant el comandament list.
-
-## 5. Criteris d’acceptació i proves (Gherkin scenarios)
-Els escenaris GS-01 a GS-03 del sprint 1 es conserven sense canvis.
-- GS-01: Creació correcta d'una tasca
-  Atès que la base de dades JSON no conté encara tasques
-  quan l’estudiant executa `python src/tasks_app.py add --title 'Pràctica 1' --subject 'RS'
-  aleshores el sistema confirma `Tasca [ID: 1] creada amb èxit`
-  i la tasca queda registrada al fitxer `data/tasks.json`.
-
-- GS-02: Llistat de tasques quan `data/tasks.json` no conté registres
-  Atès que la base de dades JSON no conté encara tasques
-  quan l’estudiant executa `python src/tasks_app.py list`
-  aleshores el sistema mostra `Registre de tasques buit.`
-
-- GS-03: Llistat de tasques quan data/tasks.json conté registres
-  Atès que el fitxer `data/tasks.json` conté les següents tasques:
-    | id | títol          | assignatura | estat   |
-    | 1  | Pràctica 1     | RS          | pendent |
-    | 2  | Examen parcial | SO          | pendent |
-  quan l’estudiant executa `python src/tasks_app.py list`
-  aleshores el sistema mostra per pantalla:
-    "[1] Pràctica 1 (RS) - estat: pendent"
-    "[2] Examen parcial (SO) - estat: pendent"
-
-## 6. Increment 2 — Data límit, edició, finalització i priorització
-
-### 6.1 Històries d'usuari
-Les històries US-03 a US-08 de la secció 2 segueixen el patró obligatori «Com a estudiant, vull... per tal de...» i cobreixen les cinc funcionalitats noves, la validació d'errors i la reproducibilitat de les proves.
-
-### 6.2 Convenció de redacció SOPHIST
-Els requisits RF-05 a RF-25 segueixen rigorosament la plantilla SOPHIST (FunktionsMASTER):
-
-`[condició] + El sistema tasks_app + HA DE + [(donar a l'estudiant la possibilitat de | ser capaç de)] + verb en infinitiu + objecte + [detalls]`
-
-- Veu activa i oració completa.
-- Un sol verb principal per requisit.
-- El sistema s'anomena explícitament amb `tasks_app`.
-- `donar a l'estudiant la possibilitat de` s'usa per a interacció d'usuari; `ser capaç de` per a dependència d'una font externa (dades del sprint 1); la forma directa per a activitat automàtica del sistema.
-- Les condicions s'escriuen al començament amb `Quan ...`.
-
-### 6.3 Requisits funcionals nous (RF-05 a RF-25)
-- RF-05: El sistema tasks_app HA DE desar el camp opcional `data_límit` en format `YYYY-MM-DD` dins de cada registre de `data/tasks.json`.
-- RF-06: El sistema tasks_app HA DE donar a l'estudiant la possibilitat d'assignar una data límit a una tasca nova mitjançant el paràmetre `--due YYYY-MM-DD` del comandament `add`.
-- RF-07: El sistema tasks_app HA DE mostrar el missatge `Tasca [ID: <id>] creada amb èxit` després d'afegir una tasca amb data límit, igual que al sprint 1.
-- RF-08: El sistema tasks_app HA DE ser capaç de llegir les tasques del sprint 1 emmagatzemades a `data/tasks.json` sense el camp `data_límit`.
-- RF-09: El sistema tasks_app HA DE considerar sense data límit les tasques recuperades que no contenen el camp `data_límit`.
-- RF-10: Quan l'estudiant introdueix una data límit amb un format diferent de `YYYY-MM-DD` o una data inexistent, el sistema tasks_app HA DE mostrar el missatge `Error: data límit no vàlida. Format esperat: YYYY-MM-DD.`
-- RF-11: Quan una operació `add` o `edit` rep una data límit no vàlida, el sistema tasks_app HA DE mantenir `data/tasks.json` sense cap modificació.
-- RF-12: El sistema tasks_app HA DE donar a l'estudiant la possibilitat de modificar el títol, l'assignatura, la data límit o l'estat d'una tasca identificada amb `edit --id ID`.
-- RF-13: El sistema tasks_app HA DE mantenir l'identificador d'una tasca després d'executar el comandament `edit --id ID`.
-- RF-14: El sistema tasks_app HA DE conservar els camps no indicats d'una tasca quan l'estudiant executa `edit --id ID` amb només alguns paràmetres.
-- RF-15: El sistema tasks_app HA DE mostrar el missatge `Tasca [ID: <id>] actualitzada amb èxit` després d'una modificació correcta amb `edit --id ID`.
-- RF-16: El sistema tasks_app HA DE donar a l'estudiant la possibilitat de marcar com a completada una tasca identificada amb `complete --id ID`.
-- RF-17: El sistema tasks_app HA DE mostrar el missatge `Tasca [ID: <id>] completada amb èxit` després d'una finalització correcta amb `complete --id ID`.
-- RF-18: Quan l'estudiant indica amb `edit --id ID` o `complete --id ID` un identificador inexistent, el sistema tasks_app HA DE mostrar el missatge `Error: no existeix la tasca amb ID <id>.`
-- RF-19: Quan l'estudiant indica amb `edit --id ID` o `complete --id ID` un identificador inexistent, el sistema tasks_app HA DE mantenir `data/tasks.json` sense cap modificació.
-- RF-20: Quan una tasca pendent té una data límit anterior a la data de referència, el sistema tasks_app HA DE mostrar l'etiqueta `[CADUCADA]` a la línia corresponent del comandament `list`.
-- RF-21: Quan una tasca pendent té una data límit compresa entre la data de referència i els sis dies següents, ambdós inclosos, el sistema tasks_app HA DE mostrar l'etiqueta `[URGENT]` a la línia corresponent del comandament `list`.
-- RF-22: Quan una tasca no té data límit, el sistema tasks_app HA DE mostrar la línia corresponent del comandament `list` sense les etiquetes `[URGENT]` ni `[CADUCADA]`.
-- RF-23: Quan una tasca té l'estat `completada`, el sistema tasks_app HA DE mostrar la línia corresponent del comandament `list` sense les etiquetes `[URGENT]` ni `[CADUCADA]`.
-- RF-24: Quan una tasca pendent té una data límit exactament set dies posterior a la data de referència, el sistema tasks_app HA DE mostrar la línia corresponent del comandament `list` sense l'etiqueta `[URGENT]`.
-- RF-25: El sistema tasks_app HA DE fer servir el valor de la variable d'entorn `TASKS_TODAY`, amb format `YYYY-MM-DD`, com a data de referència per a les comprovacions d'urgència i caducitat. Quan `TASKS_TODAY` no està definida, el sistema tasks_app HA DE fer servir la data actual del sistema com a data de referència per a les comprovacions d'urgència i caducitat.
-
-### 6.4 Format de comandaments i sortides
-- `add --title <títol> --subject <assignatura> [--due YYYY-MM-DD]`: confirma amb `Tasca [ID: <id>] creada amb èxit` també quan s'indica data límit.
-- `edit --id <id> [--title <títol>] [--subject <assignatura>] [--due YYYY-MM-DD] [--status pendent|completada]`: confirma amb `Tasca [ID: <id>] actualitzada amb èxit`. L'ID no es modifica.
-- `complete --id <id>`: confirma amb `Tasca [ID: <id>] completada amb èxit` i estableix l'estat `completada`.
-- `list` sense data límit: `[<id>] <títol> (<assignatura>) - estat: <estat>`, idèntic al format del sprint 1.
-- `list` amb data límit: `[<id>] <títol> (<assignatura>) - estat: <estat> - data límit: <YYYY-MM-DD>`, seguit d'un espai i de l'etiqueta `[CADUCADA]` o `[URGENT]` només si escau.
-- Les tasques sense data límit i les tasques completades no porten cap etiqueta, encara que la data límit hagi passat.
-
-### 6.5 Data de referència controlada
-Tots els escenaris temporals fixen la data de referència amb `TASKS_TODAY=2026-06-15`, llevat de GS-22, que comprova el comportament per defecte sense definir la variable. Això dona els límits següents:
-
-| Concepte            | Data       | Condició                                  |
-| ------------------- | ---------- | ----------------------------------------- |
-| Data de referència  | 2026-06-15 | Avui simulada                             |
-| Caducada            | 2026-06-14 | Anterior a la data de referència          |
-| Urgent (inici)      | 2026-06-15 | Igual a la data de referència             |
-| Urgent (final)      | 2026-06-21 | Data de referència + 6 dies               |
-| No urgent           | 2026-06-22 | Data de referència + 7 dies               |
-
-Les proves s'executen sobre una còpia aïllada de `data/tasks.json` i no alteren les dades originals de l'aplicació.
-
-Per a GS-22, `TASKS_TODAY` no es defineix i no es modifica el rellotge del sistema: la data límit fixa `1970-01-01` garanteix una classificació estable com a caducada.
-
-### 6.6 Criteris d'acceptació (GS-04 a GS-22)
-
-- GS-04: Creació d'una tasca amb data límit
-  Atès que la data de referència controlada és `2026-06-15` (`TASKS_TODAY=2026-06-15`)
-  I el fitxer `data/tasks.json` conté `[]`
-  Quan l'estudiant executa `python src/tasks_app.py add --title 'Pràctica 1' --subject 'RS' --due 2026-06-20`
-  Aleshores el sistema confirma `Tasca [ID: 1] creada amb èxit`
-  I el fitxer `data/tasks.json` conté la tasca següent:
-
-    | id | títol      | assignatura | estat   | data_límit |
-    | 1  | Pràctica 1 | RS          | pendent | 2026-06-20 |
-
-- GS-05: Compatibilitat amb una tasca del sprint 1 sense data límit
-  Atès que el fitxer `data/tasks.json` conté una tasca amb `id` 1, `títol` `Pràctica 1`, `assignatura` `RS`, `estat` `pendent` i sense el camp `data_límit`
-  Quan l'estudiant executa `python src/tasks_app.py list`
-  Aleshores el sistema mostra `[1] Pràctica 1 (RS) - estat: pendent`
-  I la línia no conté les etiquetes `[URGENT]` ni `[CADUCADA]`.
-
-- GS-06: Data límit amb format incorrecte
-  Atès que la data de referència controlada és `2026-06-15` (`TASKS_TODAY=2026-06-15`)
-  I el fitxer `data/tasks.json` conté `[]`
-  Quan l'estudiant executa `python src/tasks_app.py add --title 'Pràctica 1' --subject 'RS' --due 15/06/2026`
-  Aleshores el sistema mostra `Error: data límit no vàlida. Format esperat: YYYY-MM-DD.`
-  I el fitxer `data/tasks.json` continua contenint `[]`.
-
-- GS-07: Data límit inexistent
-  Atès que la data de referència controlada és `2026-06-15` (`TASKS_TODAY=2026-06-15`)
-  I el fitxer `data/tasks.json` conté `[]`
-  Quan l'estudiant executa `python src/tasks_app.py add --title 'Pràctica 1' --subject 'RS' --due 2026-02-30`
-  Aleshores el sistema mostra `Error: data límit no vàlida. Format esperat: YYYY-MM-DD.`
-  I el fitxer `data/tasks.json` continua contenint `[]`.
-
-- GS-08: Modificació de tots els camps d'una tasca
-  Atès que la data de referència controlada és `2026-06-15` (`TASKS_TODAY=2026-06-15`)
-  I el fitxer `data/tasks.json` conté la tasca següent:
-
-    | id | títol      | assignatura | estat   | data_límit |
-    | 1  | Pràctica 1 | RS          | pendent | 2026-06-20 |
-
-  Quan l'estudiant executa `python src/tasks_app.py edit --id 1 --title 'Pràctica 2' --subject 'SO' --due 2026-06-21 --status completada`
-  Aleshores el sistema mostra `Tasca [ID: 1] actualitzada amb èxit`
-  I el fitxer `data/tasks.json` conté la tasca següent:
-
-    | id | títol      | assignatura | estat      | data_límit |
-    | 1  | Pràctica 2 | SO          | completada | 2026-06-21 |
-
-- GS-09: Modificació parcial d'una tasca
-  Atès que la data de referència controlada és `2026-06-15` (`TASKS_TODAY=2026-06-15`)
-  I el fitxer `data/tasks.json` conté la tasca següent:
-
-    | id | títol      | assignatura | estat   | data_límit |
-    | 1  | Pràctica 1 | RS          | pendent | 2026-06-20 |
-
-  Quan l'estudiant executa `python src/tasks_app.py edit --id 1 --title 'Pràctica 2'`
-  Aleshores el sistema mostra `Tasca [ID: 1] actualitzada amb èxit`
-  I el fitxer `data/tasks.json` conté la tasca següent:
-
-    | id | títol      | assignatura | estat   | data_límit |
-    | 1  | Pràctica 2 | RS          | pendent | 2026-06-20 |
-
-- GS-10: Identificador inexistent en la modificació
-  Atès que el fitxer `data/tasks.json` conté una única tasca amb `id` 1
-  Quan l'estudiant executa `python src/tasks_app.py edit --id 99 --title 'Inexistent'`
-  Aleshores el sistema mostra `Error: no existeix la tasca amb ID 99.`
-  I el fitxer `data/tasks.json` roman amb la mateixa única tasca amb `id` 1.
-
-- GS-11: Finalització d'una tasca
-  Atès que la data de referència controlada és `2026-06-15` (`TASKS_TODAY=2026-06-15`)
-  I el fitxer `data/tasks.json` conté la tasca següent:
-
-    | id | títol      | assignatura | estat   | data_límit |
-    | 1  | Pràctica 1 | RS          | pendent | 2026-06-20 |
-
-  Quan l'estudiant executa `python src/tasks_app.py complete --id 1`
-  Aleshores el sistema mostra `Tasca [ID: 1] completada amb èxit`
-  I el fitxer `data/tasks.json` conté la tasca següent:
-
-    | id | títol      | assignatura | estat      | data_límit |
-    | 1  | Pràctica 1 | RS          | completada | 2026-06-20 |
-
-- GS-12: Identificador inexistent en la finalització
-  Atès que el fitxer `data/tasks.json` conté una única tasca amb `id` 1
-  Quan l'estudiant executa `python src/tasks_app.py complete --id 99`
-  Aleshores el sistema mostra `Error: no existeix la tasca amb ID 99.`
-  I el fitxer `data/tasks.json` roman amb la mateixa única tasca amb `id` 1.
-
-- GS-13: Tasca pendent caducada
-  Atès que la data de referència controlada és `2026-06-15` (`TASKS_TODAY=2026-06-15`)
-  I el fitxer `data/tasks.json` conté la tasca següent:
-
-    | id | títol      | assignatura | estat   | data_límit |
-    | 1  | Pràctica 1 | RS          | pendent | 2026-06-14 |
-
-  Quan l'estudiant executa `python src/tasks_app.py list`
-  Aleshores el sistema mostra `[1] Pràctica 1 (RS) - estat: pendent - data límit: 2026-06-14 [CADUCADA]`.
-
-- GS-14: Tasca pendent urgent amb la data límit avui
-  Atès que la data de referència controlada és `2026-06-15` (`TASKS_TODAY=2026-06-15`)
-  I el fitxer `data/tasks.json` conté la tasca següent:
-
-    | id | títol      | assignatura | estat   | data_límit |
-    | 1  | Pràctica 1 | RS          | pendent | 2026-06-15 |
-
-  Quan l'estudiant executa `python src/tasks_app.py list`
-  Aleshores el sistema mostra `[1] Pràctica 1 (RS) - estat: pendent - data límit: 2026-06-15 [URGENT]`.
-
-- GS-15: Tasca pendent urgent amb la data límit a sis dies
-  Atès que la data de referència controlada és `2026-06-15` (`TASKS_TODAY=2026-06-15`)
-  I el fitxer `data/tasks.json` conté la tasca següent:
-
-    | id | títol      | assignatura | estat   | data_límit |
-    | 1  | Pràctica 1 | RS          | pendent | 2026-06-21 |
-
-  Quan l'estudiant executa `python src/tasks_app.py list`
-  Aleshores el sistema mostra `[1] Pràctica 1 (RS) - estat: pendent - data límit: 2026-06-21 [URGENT]`.
-
-- GS-16: Tasca pendent amb la data límit a set dies
-  Atès que la data de referència controlada és `2026-06-15` (`TASKS_TODAY=2026-06-15`)
-  I el fitxer `data/tasks.json` conté la tasca següent:
-
-    | id | títol      | assignatura | estat   | data_límit |
-    | 1  | Pràctica 1 | RS          | pendent | 2026-06-22 |
-
-  Quan l'estudiant executa `python src/tasks_app.py list`
-  Aleshores el sistema mostra `[1] Pràctica 1 (RS) - estat: pendent - data límit: 2026-06-22`
-  I la línia no conté l'etiqueta `[URGENT]`.
-
-- GS-17: Tasca pendent sense data límit
-  Atès que la data de referència controlada és `2026-06-15` (`TASKS_TODAY=2026-06-15`)
-  I el fitxer `data/tasks.json` conté la tasca següent:
-
-    | id | títol      | assignatura | estat   | data_límit |
-    | 1  | Pràctica 1 | RS          | pendent |            |
-
-  Quan l'estudiant executa `python src/tasks_app.py list`
-  Aleshores el sistema mostra `[1] Pràctica 1 (RS) - estat: pendent`
-  I la línia no conté les etiquetes `[URGENT]` ni `[CADUCADA]`.
-
-- GS-18: Tasca completada amb la data límit caducada
-  Atès que la data de referència controlada és `2026-06-15` (`TASKS_TODAY=2026-06-15`)
-  I el fitxer `data/tasks.json` conté la tasca següent:
-
-    | id | títol      | assignatura | estat      | data_límit |
-    | 1  | Pràctica 1 | RS          | completada | 2026-06-10 |
-
-  Quan l'estudiant executa `python src/tasks_app.py list`
-  Aleshores el sistema mostra `[1] Pràctica 1 (RS) - estat: completada - data límit: 2026-06-10`
-  I la línia no conté les etiquetes `[URGENT]` ni `[CADUCADA]`.
-
-- GS-19: Data de referència controlada davant d'una data real diferent
-  Atès que la data real del sistema és `2026-06-01`
-  I la variable d'entorn `TASKS_TODAY` és `2026-06-15`
-  I el fitxer `data/tasks.json` conté la tasca següent:
-
-    | id | títol      | assignatura | estat   | data_límit |
-    | 1  | Pràctica 1 | RS          | pendent | 2026-06-20 |
-
-  Quan l'estudiant executa `python src/tasks_app.py list`
-  Aleshores el sistema mostra `[1] Pràctica 1 (RS) - estat: pendent - data límit: 2026-06-20 [URGENT]`
-  I el resultat no depèn de la data real del sistema.
-
-- GS-20: Modificació amb una data límit invàlida
-  Atès que la data de referència controlada és `2026-06-15` (`TASKS_TODAY=2026-06-15`)
-  I el fitxer `data/tasks.json` conté la tasca següent:
-
-    | id | títol      | assignatura | estat   | data_límit |
-    | 1  | Pràctica 1 | RS          | pendent | 2026-06-20 |
-
-  Quan l'estudiant executa `python src/tasks_app.py edit --id 1 --due 2026-02-30`
-  Aleshores el sistema mostra `Error: data límit no vàlida. Format esperat: YYYY-MM-DD.`
-  I el fitxer `data/tasks.json` roman amb la mateixa tasca amb `id` 1, `títol` `Pràctica 1`, `assignatura` `RS`, `estat` `pendent` i `data_límit` `2026-06-20`.
-
-- GS-21: Tasca pendent amb la data límit superior a set dies
-  Atès que la data de referència controlada és `2026-06-15` (`TASKS_TODAY=2026-06-15`)
-  I el fitxer `data/tasks.json` conté la tasca següent:
-
-    | id | títol      | assignatura | estat   | data_límit |
-    | 1  | Pràctica 1 | RS          | pendent | 2026-06-23 |
-
-  Quan l'estudiant executa `python src/tasks_app.py list`
-  Aleshores el sistema mostra `[1] Pràctica 1 (RS) - estat: pendent - data límit: 2026-06-23`
-  I la línia no conté les etiquetes `[URGENT]` ni `[CADUCADA]`.
-
-- GS-22: Data de referència sense `TASKS_TODAY`
-  Atès que la variable d'entorn `TASKS_TODAY` no està definida
-  I no es modifica el rellotge del sistema
-  I el fitxer `data/tasks.json` conté la tasca següent:
-
-    | id | títol      | assignatura | estat   | data_límit |
-    | 1  | Pràctica 1 | RS          | pendent | 1970-01-01 |
-
-  Quan l'estudiant executa `python src/tasks_app.py list`
-  Aleshores el sistema mostra `[1] Pràctica 1 (RS) - estat: pendent - data límit: 1970-01-01 [CADUCADA]`
-  I el resultat prové de la data actual del sistema sense alterar el rellotge.
-
-## 7. Increment 3 — Resum, filtratge i cerca de tasques
-
-### 7.1 Històries d'usuari
-
-Les històries US-09 a US-13 de la secció 2 cobreixen el resum estadístic, el filtratge per assignatura, la cerca per paraula clau al títol, la combinació de filtres i els missatges clars davant de consultes sense resultat o combinacions invàlides.
-
-### 7.2 Requisits funcionals nous (RF-26 a RF-43)
-
-Els requisits RF-01 a RF-25 dels sprints anteriors es conserven sense canvis. Els requisits RF-26 a RF-43 segueixen rigorosament la plantilla SOPHIST (FunktionsMASTER) descrita a la secció 6.2.
-
-- RF-26: El sistema tasks_app HA DE donar a l'estudiant la possibilitat de mostrar un resum estadístic mitjançant `list --summary`.
-- RF-27: El sistema tasks_app HA DE mostrar al resum el nombre total de tasques registrades.
-- RF-28: El sistema tasks_app HA DE mostrar al resum el nombre de tasques amb estat `pendent`.
-- RF-29: El sistema tasks_app HA DE mostrar al resum el nombre de tasques amb estat `completada`.
-- RF-30: El sistema tasks_app HA DE mostrar al resum el nombre de tasques pendents caducades, d'acord amb els criteris temporals del sprint 2.
-- RF-31: El sistema tasks_app HA DE mostrar al resum el nombre de tasques pendents urgents, d'acord amb els criteris temporals del sprint 2.
-- RF-32: El sistema tasks_app HA DE excloure del recompte de tasques caducades i urgents les tasques amb estat `completada`.
-- RF-33: El sistema tasks_app HA DE donar a l'estudiant la possibilitat de filtrar les tasques per assignatura mitjançant `list --subject ASSIGNATURA`.
-- RF-34: Quan s'indica `list --subject ASSIGNATURA`, el sistema tasks_app HA DE comparar el valor amb l'assignatura de cada tasca sense tenir en compte majúscules i minúscules i només amb coincidència exacta.
-- RF-35: El sistema tasks_app HA DE donar a l'estudiant la possibilitat de cercar tasques per paraula clau al títol mitjançant `list --keyword PARAULA`.
-- RF-36: Quan s'indica `list --keyword PARAULA`, el sistema tasks_app HA DE comparar el valor amb el títol de cada tasca sense tenir en compte majúscules i minúscules i admetent coincidències parcials.
-- RF-37: Quan s'indiquen alhora `--subject ASSIGNATURA` i `--keyword PARAULA`, el sistema tasks_app HA DE mostrar només les tasques que compleixen ambdues condicions.
-- RF-38: Quan `list --summary` es combina amb `--subject ASSIGNATURA` o `--keyword PARAULA`, el sistema tasks_app HA DE mostrar el missatge `Error: --summary no es pot combinar amb --subject ni --keyword.` sense mostrar cap resum ni llistat.
-- RF-39: Quan una consulta amb filtres no troba cap tasca, el sistema tasks_app HA DE mostrar el missatge `No s'han trobat tasques que compleixin els filtres.`
-- RF-40: El sistema tasks_app HA DE mostrar les tasques filtrades amb el mateix format de línia i les mateixes etiquetes `[CADUCADA]` i `[URGENT]` que el comandament `list` del sprint 2.
-- RF-41: El sistema tasks_app HA DE mostrar el resum amb el format exacte definit a la secció 7.3, inclòs el cas de registre buit amb tots els recomptes a zero.
-- RF-42: Quan `data/tasks.json` ja existeix, el sistema tasks_app HA DE mantenir el fitxer sense cap modificació després d'executar una consulta vàlida amb `list --summary`, `list --subject`, `list --keyword` o una combinació d'aquestes opcions.
-- RF-43: El sistema tasks_app HA DE conservar el missatge `Registre de tasques buit.` per a `list` sense opcions quan el fitxer no conté cap tasca.
-
-### 7.3 Formats exactes de sortida
-
-`list --summary` mostra exactament cinc línies de recompte precedides d'una capçalera:
-
-```
+L'`id` es manté en editar la tasca. L'estat admet els valors `pendent` (en crear la tasca) i `completada`. La `data_límit` és opcional i té format `YYYY-MM-DD`. Si el camp no hi és, la tasca es considera sense data límit.
+
+## 3. Especificació dels tres sprints
+
+Les comandes dels escenaris s'executen amb `python src/tasks_app.py`. Els requisits segueixen el patró SOPHIST «[condició] + el sistema tasks_app + ha de + [donar a l'estudiant la possibilitat de / ser capaç de] + verb en infinitiu + objecte + [detalls]».
+
+### Sprint 1 · Creació i llistat
+
+L'estudiant pot afegir tasques i consultar el registre.
+
+**Històries d'usuari**
+
+- **US-01.** Com a estudiant, vull afegir tasques amb títol i assignatura per tal de recordar els meus deures.
+- **US-02.** Com a estudiant, vull consultar les tasques registrades per tal d'organitzar el meu temps.
+
+**Requisits SOPHIST**
+
+| ID | Requisit |
+| --- | --- |
+| RF-01 | El sistema `tasks_app` ha de desar les tasques a `data/tasks.json`. |
+| RF-02 | Quan una operació accedeix al registre i el fitxer encara no existeix, el sistema `tasks_app` ha de crear-lo amb la llista buida `[]`. |
+| RF-03 | El sistema `tasks_app` ha de donar a l'estudiant la possibilitat de crear una tasca pendent amb `add --title TÍTOL --subject ASSIGNATURA`. |
+| RF-04 | El sistema `tasks_app` ha de donar a l'estudiant la possibilitat de consultar totes les tasques registrades amb `list`, amb una línia per tasca en el format `[<id>] <títol> (<assignatura>) - estat: <estat>`. |
+
+**Escenaris Gherkin**
+
+| ID | Atès que | Quan | Aleshores | Requisits |
+| --- | --- | --- | --- | --- |
+| GS-01 | El registre és buit. | `add --title "Pràctica 1" --subject RS` | Es desa la tasca amb ID 1 i estat `pendent`, i es mostra `Tasca [ID: 1] creada amb èxit`. | RF-01, RF-02, RF-03 |
+| GS-02 | `data/tasks.json` encara no existeix. | `list` | Es mostra `Registre de tasques buit.` i es crea el fitxer amb `[]`. | RF-02, RF-43 |
+| GS-03 | Hi ha dues tasques pendents sense data límit, `Pràctica 1` (RS, ID 1) i `Examen parcial` (SO, ID 2), en aquest ordre al fitxer. | `list` | Es mostren, en aquest ordre, `[1] Pràctica 1 (RS) - estat: pendent` i `[2] Examen parcial (SO) - estat: pendent`, una per línia. | RF-04 |
+
+### Sprint 2 · Data límit, edició i priorització
+
+L'estudiant pot editar i completar tasques. El llistat indica quines tasques pendents han vençut o vencen aviat.
+
+**Històries d'usuari**
+
+- **US-03.** Com a estudiant, vull assignar una data límit per tal de planificar el meu temps d'estudi.
+- **US-04.** Com a estudiant, vull editar les dades d'una tasca per tal de corregir-la.
+- **US-05.** Com a estudiant, vull marcar una tasca com a completada per tal de seguir el meu progrés.
+- **US-06.** Com a estudiant, vull veure quines tasques són urgents o han caducat per tal de prioritzar-les.
+- **US-07.** Com a estudiant, vull rebre missatges d'error clars per tal de corregir les dades introduïdes.
+- **US-08.** Com a estudiant, vull fixar una data de referència per tal de consultar la prioritat de les tasques en una data concreta.
+
+**Requisits SOPHIST**
+
+| ID | Requisit |
+| --- | --- |
+| RF-05 | Quan una tasca té data límit, el sistema `tasks_app` ha de desar-la en el camp `data_límit` amb format `YYYY-MM-DD`. |
+| RF-06 | El sistema `tasks_app` ha de donar a l'estudiant la possibilitat d'indicar la data límit d'una tasca nova amb l'opció `--due YYYY-MM-DD` d'`add`. |
+| RF-07 | Quan es crea una tasca amb data límit, el sistema `tasks_app` ha de mostrar `Tasca [ID: <id>] creada amb èxit`. |
+| RF-08 | El sistema `tasks_app` ha de ser capaç de llegir les tasques del primer sprint que no contenen el camp `data_límit`. |
+| RF-09 | Quan un registre no conté el camp `data_límit`, el sistema `tasks_app` ha de tractar-lo com una tasca sense data límit. |
+| RF-10 | Quan `add` o `edit` rep una data inexistent o amb un format diferent de `YYYY-MM-DD`, el sistema `tasks_app` ha de mostrar `Error: data límit no vàlida. Format esperat: YYYY-MM-DD.` |
+| RF-11 | Quan `add` o `edit` rep una data límit no vàlida, el sistema `tasks_app` ha de mantenir intacte `data/tasks.json`. |
+| RF-12 | El sistema `tasks_app` ha de donar a l'estudiant la possibilitat d'editar una tasca amb `edit --id ID` i les opcions `--title`, `--subject`, `--due` o `--status`. |
+| RF-13 | Quan es modifica una tasca, el sistema `tasks_app` ha de conservar-ne l'ID. |
+| RF-14 | Quan l'estudiant només indica alguns camps amb `edit`, el sistema `tasks_app` ha de conservar els valors dels camps omesos. |
+| RF-15 | Quan l'edició és correcta, el sistema `tasks_app` ha de mostrar `Tasca [ID: <id>] actualitzada amb èxit`. |
+| RF-16 | El sistema `tasks_app` ha de donar a l'estudiant la possibilitat de marcar una tasca com a `completada` amb `complete --id ID`. |
+| RF-17 | Quan es completa una tasca, el sistema `tasks_app` ha de mostrar `Tasca [ID: <id>] completada amb èxit`. |
+| RF-18 | Quan l'ID indicat a `edit` o `complete` no existeix, el sistema `tasks_app` ha de mostrar `Error: no existeix la tasca amb ID <id>.` |
+| RF-19 | Quan l'ID indicat a `edit` o `complete` no existeix, el sistema `tasks_app` ha de mantenir intacte `data/tasks.json`. |
+| RF-20 | Quan una tasca pendent venç abans de la data de referència, el sistema `tasks_app` ha de mostrar l'etiqueta `[CADUCADA]` al llistat. |
+| RF-21 | Quan una tasca pendent venç entre la data de referència i els sis dies següents, ambdós inclosos, el sistema `tasks_app` ha de mostrar l'etiqueta `[URGENT]` al llistat. |
+| RF-22 | Quan una tasca no té data límit, el sistema `tasks_app` ha de mostrar-la al llistat sense etiqueta. |
+| RF-23 | Quan una tasca està completada, el sistema `tasks_app` ha de mostrar-la al llistat sense etiqueta. |
+| RF-24 | Quan una tasca pendent venç a set dies o més de la data de referència, el sistema `tasks_app` ha de mostrar-la al llistat sense etiqueta. |
+| RF-25 | Quan comprova els terminis, el sistema `tasks_app` ha de prendre com a referència el valor vàlid de `TASKS_TODAY` en format `YYYY-MM-DD` o, si no n'hi ha cap, la data actual del sistema. |
+
+Si una tasca té data límit, `list` afegeix ` - data límit: <YYYY-MM-DD>` al format del primer sprint i, si escau, un espai seguit de l'etiqueta.
+
+**Escenaris Gherkin**
+
+| ID | Atès que | Quan | Aleshores | Requisits |
+| --- | --- | --- | --- | --- |
+| GS-04 | El registre no conté tasques. | `add --title "Pràctica 1" --subject RS --due 2026-06-20` | Es mostra `Tasca [ID: 1] creada amb èxit` i es desa `Pràctica 1` (RS, ID 1, estat `pendent`) amb data límit `2026-06-20`. | RF-01, RF-03, RF-05, RF-06, RF-07 |
+| GS-05 | El registre conté una tasca del primer sprint, `Pràctica 1` (RS, ID 1, estat `pendent`), sense el camp `data_límit`. | `list` | Es mostra `[1] Pràctica 1 (RS) - estat: pendent`. | RF-04, RF-08, RF-09 |
+| GS-06 | `data/tasks.json` conté `[]`. | `add --title "Pràctica 1" --subject RS --due 15/06/2026` | Es mostra `Error: data límit no vàlida. Format esperat: YYYY-MM-DD.` i el fitxer queda intacte. | RF-10, RF-11 |
+| GS-07 | `data/tasks.json` conté `[]`. | `add --title "Pràctica 1" --subject RS --due 2026-02-30` | Es mostra `Error: data límit no vàlida. Format esperat: YYYY-MM-DD.` i el fitxer queda intacte. | RF-10, RF-11 |
+| GS-08 | La tasca `1` és `Pràctica 1` (`RS`), està `pendent` i venç el `2026-06-20`. | `edit --id 1 --title "Pràctica 2" --subject SO --due 2026-06-21 --status completada` | Es mostra `Tasca [ID: 1] actualitzada amb èxit`.<br>Es desa amb l'ID `1`, el títol `Pràctica 2`, l'assignatura `SO`, l'estat `completada` i la data `2026-06-21`. | RF-12, RF-13, RF-15 |
+| GS-09 | La tasca `1` és `Pràctica 1` (`RS`), està `pendent` i venç el `2026-06-20`. | `edit --id 1 --title "Pràctica 2"` | Es mostra `Tasca [ID: 1] actualitzada amb èxit`.<br>Es desa amb el títol `Pràctica 2` i conserva l'ID `1`, l'assignatura `RS`, l'estat `pendent` i la data `2026-06-20`. | RF-12, RF-13, RF-14, RF-15 |
+| GS-10 | El registre conté una única tasca amb ID 1. | `edit --id 99 --title Inexistent` | Es mostra `Error: no existeix la tasca amb ID 99.` i el fitxer queda intacte. | RF-18, RF-19 |
+| GS-11 | La tasca 1 està pendent. | `complete --id 1` | Es mostra `Tasca [ID: 1] completada amb èxit`. L'estat passa a `completada` i la resta de camps es mantenen. | RF-16, RF-17 |
+| GS-12 | El registre conté una única tasca amb ID 1. | `complete --id 99` | Es mostra `Error: no existeix la tasca amb ID 99.` i el fitxer queda intacte. | RF-18, RF-19 |
+| GS-13 | `TASKS_TODAY=2026-06-15`. `Pràctica 1` (RS, ID 1) està pendent i venç el `2026-06-14`. | `list` | Es mostra `[1] Pràctica 1 (RS) - estat: pendent - data límit: 2026-06-14 [CADUCADA]`. | RF-20 |
+| GS-14 | `TASKS_TODAY=2026-06-15`. `Pràctica 1` (RS, ID 1) està pendent i venç el `2026-06-15`. | `list` | Es mostra `[1] Pràctica 1 (RS) - estat: pendent - data límit: 2026-06-15 [URGENT]`. | RF-21 |
+| GS-15 | `TASKS_TODAY=2026-06-15`. `Pràctica 1` (RS, ID 1) està pendent i venç el `2026-06-21`. | `list` | Es mostra `[1] Pràctica 1 (RS) - estat: pendent - data límit: 2026-06-21 [URGENT]`. | RF-21 |
+| GS-16 | `TASKS_TODAY=2026-06-15`. `Pràctica 1` (RS, ID 1) està pendent i venç el `2026-06-22`. | `list` | Es mostra `[1] Pràctica 1 (RS) - estat: pendent - data límit: 2026-06-22`. | RF-24 |
+| GS-17 | `Pràctica 1` (RS, ID 1) està pendent i no té data límit. | `list` | Es mostra `[1] Pràctica 1 (RS) - estat: pendent`. | RF-22 |
+| GS-18 | `TASKS_TODAY=2026-06-15`. `Pràctica 1` (RS, ID 1) està completada i té com a data límit el `2026-06-10`. | `list` | Es mostra `[1] Pràctica 1 (RS) - estat: completada - data límit: 2026-06-10`. | RF-23 |
+| GS-19 | Una tasca pendent venç el `2026-06-20`. | `list` amb `TASKS_TODAY=2026-06-15` i després amb `TASKS_TODAY=2026-06-10`. | La tasca es mostra amb `[URGENT]` en la primera consulta i sense etiqueta en la segona. | RF-21, RF-24, RF-25 |
+| GS-20 | La tasca 1 és `Pràctica 1` (RS, estat `pendent`) i venç el `2026-06-20`. | `edit --id 1 --due 2026-02-30` | Es mostra `Error: data límit no vàlida. Format esperat: YYYY-MM-DD.` i el fitxer queda intacte. | RF-10, RF-11 |
+| GS-21 | `TASKS_TODAY=2026-06-15`. `Pràctica 1` (RS, ID 1) està pendent i venç el `2026-06-23`. | `list` | Es mostra `[1] Pràctica 1 (RS) - estat: pendent - data límit: 2026-06-23`. | RF-24 |
+| GS-22 | Una tasca pendent venç el `1970-01-01` i `TASKS_TODAY` no està definida. | `list` | La tasca es mostra amb `[CADUCADA]` en relació amb la data del sistema. | RF-20, RF-25 |
+
+### Sprint 3 · Resum, filtratge i cerca
+
+L'estudiant pot consultar els recomptes del registre o localitzar tasques per assignatura i títol.
+
+**Històries d'usuari**
+
+- **US-09.** Com a estudiant, vull veure un resum per tal de saber com porto les tasques.
+- **US-10.** Com a estudiant, vull filtrar per assignatura per tal de centrar-me en una matèria.
+- **US-11.** Com a estudiant, vull cercar per paraula clau al títol per tal de trobar una tasca.
+- **US-12.** Com a estudiant, vull combinar els filtres per tal d'afinar els resultats.
+- **US-13.** Com a estudiant, vull rebre un missatge quan una consulta no té coincidències o quan les opcions són incompatibles per tal d'entendre el resultat.
+
+**Requisits SOPHIST**
+
+| ID | Requisit |
+| --- | --- |
+| RF-26 | El sistema `tasks_app` ha de donar a l'estudiant la possibilitat de consultar el resum amb `list --summary`. |
+| RF-27 | Quan l'estudiant executa `list --summary`, el sistema `tasks_app` ha de mostrar al resum el nombre total de tasques registrades. |
+| RF-28 | Quan l'estudiant executa `list --summary`, el sistema `tasks_app` ha de mostrar al resum el nombre de tasques pendents. |
+| RF-29 | Quan l'estudiant executa `list --summary`, el sistema `tasks_app` ha de mostrar al resum el nombre de tasques completades. |
+| RF-30 | Quan l'estudiant executa `list --summary`, el sistema `tasks_app` ha de mostrar al resum el nombre de tasques pendents caducades segons els criteris del sprint 2. |
+| RF-31 | Quan l'estudiant executa `list --summary`, el sistema `tasks_app` ha de mostrar al resum el nombre de tasques pendents urgents segons els criteris del sprint 2. |
+| RF-32 | Quan s'executa `list --summary`, el sistema `tasks_app` ha d'excloure del resum les tasques completades dels recomptes de caducades i urgents. |
+| RF-33 | El sistema `tasks_app` ha de donar a l'estudiant la possibilitat de filtrar per assignatura amb `list --subject ASSIGNATURA`. |
+| RF-34 | Quan s'indica `--subject`, el sistema `tasks_app` ha d'aplicar una coincidència exacta d'assignatura sense distingir majúscules de minúscules. |
+| RF-35 | El sistema `tasks_app` ha de donar a l'estudiant la possibilitat de cercar al títol amb `list --keyword PARAULA`. |
+| RF-36 | Quan s'indica `--keyword`, el sistema `tasks_app` ha d'admetre coincidències parcials al títol sense distingir majúscules de minúscules. |
+| RF-37 | Quan s'indiquen els dos filtres, el sistema `tasks_app` ha de mostrar només les tasques que compleixin totes dues condicions. |
+| RF-38 | Quan l'estudiant combina `list --summary` amb `--subject`, `--keyword` o tots dos, el sistema `tasks_app` ha de mostrar únicament `Error: --summary no es pot combinar amb --subject ni --keyword.` |
+| RF-39 | Quan cap tasca compleix els filtres indicats, el sistema `tasks_app` ha de mostrar `No s'han trobat tasques que compleixin els filtres.` |
+| RF-40 | Quan es llisten resultats filtrats, el sistema `tasks_app` ha de mostrar-los amb el format i les etiquetes del llistat del sprint 2, sense capçalera. |
+| RF-41 | Quan l'estudiant executa `list --summary`, el sistema `tasks_app` ha de mostrar el resum en el format indicat a continuació, amb els cinc recomptes a zero si el registre és buit. |
+| RF-42 | Quan `data/tasks.json` ja existeix i l'estudiant executa una consulta vàlida amb `--summary`, `--subject`, `--keyword` o tots dos filtres, el sistema `tasks_app` ha de conservar intacte el fitxer. |
+| RF-43 | Quan el registre és buit i s'executa `list` sense opcions, el sistema `tasks_app` ha de mostrar `Registre de tasques buit.` |
+
+El resum segueix aquest format, amb cada `<n>` expressat com un enter.
+
+```text
 Resum de tasques:
 - Total: <n>
 - Pendents: <n>
@@ -363,252 +163,43 @@ Resum de tasques:
 - Urgents: <n>
 ```
 
-- `<n>` és un enter sense zeros a l'esquerra.
-- `Caducades` i `Urgents` compten només tasques pendents: una tasca completada amb data límit passada no incrementa aquests recomptes.
-- Si el registre és buit, els cinc recomptes són `0` i el resum es mostra igualment.
+**Escenaris Gherkin**
 
-`list --subject ASSIGNATURA`, `list --keyword PARAULA` i la combinació d'ambdues opcions mostren les línies de resultat amb el format de la secció 6.4, sense cap capçalera addicional:
+| ID | Atès que | Quan | Aleshores | Requisits |
+| --- | --- | --- | --- | --- |
+| GS-23 | `TASKS_TODAY=2026-06-15`. Hi ha tres tasques pendents: una venç el `2026-06-14`, una el `2026-06-16` i una no té data límit. Hi ha una tasca completada amb data límit `2026-06-10`. | `list --summary` | El resum mostra 4 tasques en total, 3 pendents, 1 completada, 1 caducada i 1 urgent. | RF-26, RF-27, RF-28, RF-29, RF-30, RF-31, RF-32, RF-41, RF-42 |
+| GS-24 | El registre és buit. | `list --summary` | El resum mostra els cinc recomptes a zero. | RF-26, RF-27, RF-28, RF-29, RF-30, RF-31, RF-41, RF-42 |
+| GS-25 | `TASKS_TODAY=2026-06-15`. Hi ha tres tasques pendents amb data límit el `2026-06-15`, el `2026-06-21` i el `2026-06-22`, i una de completada amb data límit el `2026-06-16`. | `list --summary` | El resum mostra 4 tasques en total, 3 pendents, 1 completada, 0 caducades i 2 urgents. | RF-30, RF-31, RF-32 |
+| GS-26 | `TASKS_TODAY=2026-06-15`. El fitxer conté una tasca pendent amb data límit `2026-06-16`. | `list --summary` | El resum mostra 1 tasca en total, 1 pendent, 0 completades, 0 caducades i 1 urgent. El fitxer queda intacte. | RF-42 |
+| GS-27 | `TASKS_TODAY=2026-06-15`. Hi ha quatre tasques pendents: `Pràctica 1` (RS, ID 1, `2026-06-14`), `Pràctica 2` (rs, ID 2, `2026-06-20`), `Examen` (SO, ID 3) i `Pràctica 4` (RST, ID 4), aquestes dues últimes sense data límit. | `list --subject rs` | Es mostren només `[1] Pràctica 1 (RS) - estat: pendent - data límit: 2026-06-14 [CADUCADA]` i `[2] Pràctica 2 (rs) - estat: pendent - data límit: 2026-06-20 [URGENT]`, una per línia. | RF-33, RF-34, RF-40, RF-42 |
+| GS-28 | El registre només conté una tasca de `SO`. | `list --subject RS` | Es mostra `No s'han trobat tasques que compleixin els filtres.` | RF-33, RF-39 |
+| GS-29 | El registre és buit. | `list --subject RS` | Es mostra `No s'han trobat tasques que compleixin els filtres.` | RF-33, RF-39 |
+| GS-30 | `TASKS_TODAY=2026-06-15`. Hi ha tres tasques pendents: `Pràctica de Xarxes` (RS, ID 1, `2026-06-16`), `Xarxa avançada` (SO, ID 2, `2026-06-30`) i `Examen` (RS, ID 3, sense data límit). | `list --keyword xar` | Es mostren només `[1] Pràctica de Xarxes (RS) - estat: pendent - data límit: 2026-06-16 [URGENT]` i `[2] Xarxa avançada (SO) - estat: pendent - data límit: 2026-06-30`, una per línia. | RF-35, RF-36, RF-40, RF-42 |
+| GS-31 | El registre només conté `Pràctica 1`. | `list --keyword examen` | Es mostra `No s'han trobat tasques que compleixin els filtres.` | RF-35, RF-39 |
+| GS-32 | El registre és buit. | `list --keyword pràctica` | Es mostra `No s'han trobat tasques que compleixin els filtres.` | RF-35, RF-39 |
+| GS-33 | La referència és `2026-06-15` i hi ha quatre tasques pendents.<br>`1` Pràctica 1 (RS), venç el `2026-06-14`.<br>`2` Pràctica 2 (RS), venç el `2026-06-20`.<br>`3` Pràctica 3 (SO) i `4` Examen (RS), sense data límit. | `list --subject rs --keyword pràctica`<br>Es repeteix amb `list --keyword pràctica --subject rs`. | Les dues comandes mostren només aquestes dues línies, en aquest ordre.<br>`[1] Pràctica 1 (RS) - estat: pendent - data límit: 2026-06-14 [CADUCADA]`<br>`[2] Pràctica 2 (RS) - estat: pendent - data límit: 2026-06-20 [URGENT]` | RF-34, RF-36, RF-37, RF-40, RF-42 |
+| GS-34 | Hi ha dues tasques pendents sense data límit, `1` Pràctica 1 (RS) i `2` Examen (SO). | `list --subject so --keyword pràctica` | Es mostra `No s'han trobat tasques que compleixin els filtres.` | RF-37, RF-39 |
+| GS-35 | El registre conté `Pràctica 1` (RS) o el fitxer encara no existeix. | `list --summary --subject RS` | Només es mostra `Error: --summary no es pot combinar amb --subject ni --keyword.` Si el fitxer no existeix, no es crea. | RF-38 |
+| GS-36 | El registre conté `Pràctica 1` (RS) o el fitxer encara no existeix. | `list --summary --keyword pràctica` | Només es mostra `Error: --summary no es pot combinar amb --subject ni --keyword.` Si el fitxer no existeix, no es crea. | RF-38 |
+| GS-37 | El registre conté `Pràctica 1` (RS) o el fitxer encara no existeix. | `list --summary --subject RS --keyword pràctica` | Només es mostra `Error: --summary no es pot combinar amb --subject ni --keyword.` Si el fitxer no existeix, no es crea. | RF-38 |
+| GS-38 | `TASKS_TODAY=2026-06-15`. Hi ha tres tasques de RS: una de pendent amb data límit `2026-06-14`, una de completada amb data límit `2026-06-10` i una de pendent sense data. | `list --subject rs` | Les tres línies segueixen el format del sprint 2, sense capçalera. `[CADUCADA]` és l'única etiqueta i apareix a la primera línia. | RF-40 |
+| GS-39 | El registre conté `Pràctica 1` (RS, ID 1, estat `pendent`) sense data límit. | `list --subject rs --keyword pràctica` | Es mostra `[1] Pràctica 1 (RS) - estat: pendent` i el fitxer queda intacte. | RF-37, RF-40, RF-42 |
+| GS-40 | `data/tasks.json` encara no existeix. | `list --summary` | Es crea el fitxer amb `[]`. El resum mostra els cinc recomptes a zero. | RF-02, RF-26, RF-41 |
+| GS-41 | `data/tasks.json` encara no existeix. | `list --subject RS` | Es crea el fitxer amb `[]`. Es mostra `No s'han trobat tasques que compleixin els filtres.` | RF-02, RF-33, RF-39 |
+| GS-42 | `data/tasks.json` encara no existeix. | `list --keyword pràctica` | Es crea el fitxer amb `[]`. Es mostra `No s'han trobat tasques que compleixin els filtres.` | RF-02, RF-35, RF-39 |
+| GS-43 | `data/tasks.json` encara no existeix. | `list --subject RS --keyword pràctica` | Es crea el fitxer amb `[]`. Es mostra `No s'han trobat tasques que compleixin els filtres.` | RF-02, RF-37, RF-39 |
 
-```
-[<id>] <títol> (<assignatura>) - estat: <estat>
-[<id>] <títol> (<assignatura>) - estat: <estat> - data límit: <YYYY-MM-DD> [CADUCADA]
-[<id>] <títol> (<assignatura>) - estat: <estat> - data límit: <YYYY-MM-DD> [URGENT]
-```
+## 4. Validació de la línia de comandes
 
-Quan una consulta amb `--subject`, `--keyword` o ambdós filtres no troba cap tasca, inclòs el cas de registre buit, es mostra exactament:
+| ID | Requisit |
+| --- | --- |
+| RF-44 | Quan l'estudiant indica a `edit --status` un valor diferent de `pendent` o `completada`, el sistema `tasks_app` ha de mostrar `Error: estat no vàlid. Valors permesos: pendent, completada.` |
+| RF-45 | Quan `edit` rep un estat no vàlid, el sistema `tasks_app` ha de deixar intacte `data/tasks.json`. |
+| RF-46 | Quan una comanda conté una opció llarga abreujada, el sistema `tasks_app` ha de rebutjar-la amb un error a la sortida d'errors i codi de sortida `2` abans d'accedir al registre. |
 
-```
-No s'han trobat tasques que compleixin els filtres.
-```
+**Escenaris Gherkin**
 
-Si `data/tasks.json` no existeix, s'aplica RF-02: la consulta vàlida crea el fitxer amb `[]` abans de mostrar la sortida. Així, `list --summary` mostra tots els recomptes a zero i les consultes amb filtres mostren el missatge de sense coincidències.
-
-Quan `--summary` es combina amb qualsevol filtre, es mostra exactament aquesta línia i cap altra:
-
-```
-Error: --summary no es pot combinar amb --subject ni --keyword.
-```
-
-`list` sense opcions i amb el registre buit conserva el missatge del sprint 1:
-
-```
-Registre de tasques buit.
-```
-
-### 7.4 Criteris d'acceptació (GS-23 a GS-43)
-
-Els escenaris GS-01 a GS-22 dels sprints anteriors es conserven sense canvis.
-
-- GS-23: Resum estadístic amb tasques pendents i completades
-  Atès que la data de referència controlada és `2026-06-15` (`TASKS_TODAY=2026-06-15`)
-  I el fitxer `data/tasks.json` conté les tasques següents:
-
-    | id | títol      | assignatura | estat      | data_límit |
-    | 1  | Pràctica 1 | RS          | pendent    | 2026-06-14 |
-    | 2  | Pràctica 2 | RS          | pendent    | 2026-06-16 |
-    | 3  | Apunts     | SO          | pendent    |            |
-    | 4  | Examen     | RS          | completada | 2026-06-10 |
-
-  Quan l'estudiant executa `python src/tasks_app.py list --summary`
-  Aleshores el sistema mostra:
-    "Resum de tasques:"
-    "- Total: 4"
-    "- Pendents: 3"
-    "- Completades: 1"
-    "- Caducades: 1"
-    "- Urgents: 1"
-
-- GS-24: Resum amb el registre buit
-  Atès que el fitxer `data/tasks.json` conté `[]`
-  Quan l'estudiant executa `python src/tasks_app.py list --summary`
-  Aleshores el sistema mostra:
-    "Resum de tasques:"
-    "- Total: 0"
-    "- Pendents: 0"
-    "- Completades: 0"
-    "- Caducades: 0"
-    "- Urgents: 0"
-
-- GS-25: Límits temporals al resum
-  Atès que la data de referència controlada és `2026-06-15` (`TASKS_TODAY=2026-06-15`)
-  I el fitxer `data/tasks.json` conté les tasques següents:
-
-    | id | títol      | assignatura | estat      | data_límit |
-    | 1  | Avui       | RS          | pendent    | 2026-06-15 |
-    | 2  | Sis dies   | RS          | pendent    | 2026-06-21 |
-    | 3  | Set dies   | SO          | pendent    | 2026-06-22 |
-    | 4  | Feta       | SO          | completada | 2026-06-16 |
-
-  Quan l'estudiant executa `python src/tasks_app.py list --summary`
-  Aleshores el sistema mostra:
-    "Resum de tasques:"
-    "- Total: 4"
-    "- Pendents: 3"
-    "- Completades: 1"
-    "- Caducades: 0"
-    "- Urgents: 2"
-
-- GS-26: Resum sense modificar les dades
-  Atès que la data de referència controlada és `2026-06-15` (`TASKS_TODAY=2026-06-15`)
-  I el fitxer `data/tasks.json` conté una tasca amb `id` 1, `títol` `Pràctica 1`, `assignatura` `RS`, `estat` `pendent` i `data_límit` `2026-06-16`
-  Quan l'estudiant executa `python src/tasks_app.py list --summary`
-  Aleshores el sistema mostra:
-    "Resum de tasques:"
-    "- Total: 1"
-    "- Pendents: 1"
-    "- Completades: 0"
-    "- Caducades: 0"
-    "- Urgents: 1"
-  I el fitxer `data/tasks.json` roman byte a byte sense cap modificació.
-
-- GS-27: Filtratge per assignatura exacte i insensible a majúscules
-  Atès que la data de referència controlada és `2026-06-15` (`TASKS_TODAY=2026-06-15`)
-  I el fitxer `data/tasks.json` conté les tasques següents:
-
-    | id | títol      | assignatura | estat   | data_límit |
-    | 1  | Pràctica 1 | RS          | pendent | 2026-06-14 |
-    | 2  | Pràctica 2 | rs          | pendent | 2026-06-20 |
-    | 3  | Examen     | SO          | pendent |            |
-    | 4  | Pràctica 4 | RST         | pendent |            |
-
-  Quan l'estudiant executa `python src/tasks_app.py list --subject rs`
-  Aleshores el sistema mostra:
-    "[1] Pràctica 1 (RS) - estat: pendent - data límit: 2026-06-14 [CADUCADA]"
-    "[2] Pràctica 2 (rs) - estat: pendent - data límit: 2026-06-20 [URGENT]"
-  I no mostra les tasques amb assignatura `SO` ni `RST`.
-
-- GS-28: Filtratge per assignatura sense coincidències
-  Atès que el fitxer `data/tasks.json` conté una tasca amb `assignatura` `SO`
-  Quan l'estudiant executa `python src/tasks_app.py list --subject RS`
-  Aleshores el sistema mostra `No s'han trobat tasques que compleixin els filtres.`
-
-- GS-29: Filtratge per assignatura amb el registre buit
-  Atès que el fitxer `data/tasks.json` conté `[]`
-  Quan l'estudiant executa `python src/tasks_app.py list --subject RS`
-  Aleshores el sistema mostra `No s'han trobat tasques que compleixin els filtres.`
-
-- GS-30: Cerca per paraula clau parcial i insensible a majúscules
-  Atès que la data de referència controlada és `2026-06-15` (`TASKS_TODAY=2026-06-15`)
-  I el fitxer `data/tasks.json` conté les tasques següents:
-
-    | id | títol                | assignatura | estat   | data_límit |
-    | 1  | Pràctica de Xarxes   | RS          | pendent | 2026-06-16 |
-    | 2  | Xarxa avançada       | SO          | pendent | 2026-06-30 |
-    | 3  | Examen               | RS          | pendent |            |
-
-  Quan l'estudiant executa `python src/tasks_app.py list --keyword xar`
-  Aleshores el sistema mostra:
-    "[1] Pràctica de Xarxes (RS) - estat: pendent - data límit: 2026-06-16 [URGENT]"
-    "[2] Xarxa avançada (SO) - estat: pendent - data límit: 2026-06-30"
-
-- GS-31: Cerca per paraula clau sense coincidències
-  Atès que el fitxer `data/tasks.json` conté tasques amb títols que no contenen `examen`
-  Quan l'estudiant executa `python src/tasks_app.py list --keyword examen`
-  Aleshores el sistema mostra `No s'han trobat tasques que compleixin els filtres.`
-
-- GS-32: Cerca per paraula clau amb el registre buit
-  Atès que el fitxer `data/tasks.json` conté `[]`
-  Quan l'estudiant executa `python src/tasks_app.py list --keyword pràctica`
-  Aleshores el sistema mostra `No s'han trobat tasques que compleixin els filtres.`
-
-- GS-33: Combinació de filtres amb coincidències
-  Atès que la data de referència controlada és `2026-06-15` (`TASKS_TODAY=2026-06-15`)
-  I el fitxer `data/tasks.json` conté les tasques següents:
-
-    | id | títol      | assignatura | estat   | data_límit |
-    | 1  | Pràctica 1 | RS          | pendent | 2026-06-14 |
-    | 2  | Pràctica 2 | RS          | pendent | 2026-06-20 |
-    | 3  | Pràctica 3 | SO          | pendent |            |
-    | 4  | Examen     | RS          | pendent |            |
-
-  Quan l'estudiant executa `python src/tasks_app.py list --subject rs --keyword pràctica`
-  Aleshores el sistema mostra:
-    "[1] Pràctica 1 (RS) - estat: pendent - data límit: 2026-06-14 [CADUCADA]"
-    "[2] Pràctica 2 (RS) - estat: pendent - data límit: 2026-06-20 [URGENT]"
-  I no mostra les tasques 3 i 4.
-
-- GS-34: Combinació de filtres sense coincidències
-  Atès que el fitxer `data/tasks.json` conté les tasques següents:
-
-    | id | títol      | assignatura | estat   | data_límit |
-    | 1  | Pràctica 1 | RS          | pendent |            |
-    | 2  | Examen     | SO          | pendent |            |
-
-  Quan l'estudiant executa `python src/tasks_app.py list --subject so --keyword pràctica`
-  Aleshores el sistema mostra `No s'han trobat tasques que compleixin els filtres.`
-
-- GS-35: Resum combinat amb filtre per assignatura
-  Atès que el fitxer `data/tasks.json` conté una tasca amb `assignatura` `RS`
-  Quan l'estudiant executa `python src/tasks_app.py list --summary --subject RS`
-  Aleshores el sistema mostra `Error: --summary no es pot combinar amb --subject ni --keyword.`
-  I no mostra cap resum ni cap línia de llistat.
-
-- GS-36: Resum combinat amb cerca per paraula clau
-  Atès que el fitxer `data/tasks.json` conté una tasca amb `títol` `Pràctica 1`
-  Quan l'estudiant executa `python src/tasks_app.py list --summary --keyword pràctica`
-  Aleshores el sistema mostra `Error: --summary no es pot combinar amb --subject ni --keyword.`
-  I no mostra cap resum ni cap línia de llistat.
-
-- GS-37: Resum combinat amb ambdós filtres
-  Atès que el fitxer `data/tasks.json` conté una tasca amb `assignatura` `RS` i `títol` `Pràctica 1`
-  Quan l'estudiant executa `python src/tasks_app.py list --summary --subject RS --keyword pràctica`
-  Aleshores el sistema mostra `Error: --summary no es pot combinar amb --subject ni --keyword.`
-  I no mostra cap resum ni cap línia de llistat.
-
-- GS-38: Conservació del format i les etiquetes en resultats filtrats
-  Atès que la data de referència controlada és `2026-06-15` (`TASKS_TODAY=2026-06-15`)
-  I el fitxer `data/tasks.json` conté les tasques següents:
-
-    | id | títol      | assignatura | estat      | data_límit |
-    | 1  | Caducada   | RS          | pendent    | 2026-06-14 |
-    | 2  | Feta       | RS          | completada | 2026-06-10 |
-    | 3  | Sense data | RS          | pendent    |            |
-
-  Quan l'estudiant executa `python src/tasks_app.py list --subject rs`
-  Aleshores el sistema mostra:
-    "[1] Caducada (RS) - estat: pendent - data límit: 2026-06-14 [CADUCADA]"
-    "[2] Feta (RS) - estat: completada - data límit: 2026-06-10"
-    "[3] Sense data (RS) - estat: pendent"
-  I cap línia inclou una capçalera addicional.
-
-- GS-39: Consultes amb filtres sense modificar les dades
-  Atès que el fitxer `data/tasks.json` conté una tasca amb `assignatura` `RS` i `títol` `Pràctica 1`
-  Quan l'estudiant executa `python src/tasks_app.py list --subject rs --keyword pràctica`
-  Aleshores el sistema mostra la tasca coincident amb el format del sprint 2
-  I el fitxer `data/tasks.json` roman byte a byte sense cap modificació.
-
-- GS-40: Inicialització del fitxer amb `list --summary`
-  Atès que el fitxer `data/tasks.json` no existeix
-  Quan l'estudiant executa `python src/tasks_app.py list --summary`
-  Aleshores el sistema mostra:
-    "Resum de tasques:"
-    "- Total: 0"
-    "- Pendents: 0"
-    "- Completades: 0"
-    "- Caducades: 0"
-    "- Urgents: 0"
-  I el fitxer `data/tasks.json` s'ha creat amb el contingut `[]`, segons RF-02.
-
-- GS-41: Inicialització del fitxer amb filtre per assignatura
-  Atès que el fitxer `data/tasks.json` no existeix
-  Quan l'estudiant executa `python src/tasks_app.py list --subject RS`
-  Aleshores el sistema mostra `No s'han trobat tasques que compleixin els filtres.`
-  I el fitxer `data/tasks.json` s'ha creat amb el contingut `[]`, segons RF-02.
-
-- GS-42: Inicialització del fitxer amb cerca per paraula clau
-  Atès que el fitxer `data/tasks.json` no existeix
-  Quan l'estudiant executa `python src/tasks_app.py list --keyword pràctica`
-  Aleshores el sistema mostra `No s'han trobat tasques que compleixin els filtres.`
-  I el fitxer `data/tasks.json` s'ha creat amb el contingut `[]`, segons RF-02.
-
-- GS-43: Inicialització del fitxer amb filtres combinats
-  Atès que el fitxer `data/tasks.json` no existeix
-  Quan l'estudiant executa `python src/tasks_app.py list --subject RS --keyword pràctica`
-  Aleshores el sistema mostra `No s'han trobat tasques que compleixin els filtres.`
-  I el fitxer `data/tasks.json` s'ha creat amb el contingut `[]`, segons RF-02.
-
-### 7.5 Data de referència, aïllament i no modificació
-
-Tots els escenaris GS-23 a GS-43 fixen la data de referència amb `TASKS_TODAY=2026-06-15` quan la sortida depèn de dates, reutilitzant els límits de la secció 6.5: caducada el 2026-06-14, urgent del 2026-06-15 al 2026-06-21, i sense etiqueta a partir del 2026-06-22. Cap escenari modifica el rellotge del sistema.
-
-Les proves s'executen sobre una còpia aïllada de `data/tasks.json`, d'acord amb les directives de dates d'`AGENTS.md`. Quan el fitxer ja existeix, les consultes vàlides (`--summary`, `--subject`, `--keyword` i la combinació d'ambdós filtres) són de només lectura: no el reescriuen ni el reordenen. Quan el fitxer no existeix, s'aplica RF-02 i la consulta vàlida el crea amb `[]`; en canvi, les combinacions invàlides de `--summary` amb filtres no són consultes vàlides i no creen el fitxer.
+| ID | Atès que | Quan | Aleshores | Requisits |
+| --- | --- | --- | --- | --- |
+| GS-44 | El registre conté `Pràctica 1` (RS, ID 1) amb estat `pendent`. | `edit --id 1 --status en_curs` | Es mostra `Error: estat no vàlid. Valors permesos: pendent, completada.` i el fitxer queda intacte. | RF-44, RF-45 |
+| GS-45 | El registre conté `Pràctica 1` (RS, ID 1) amb estat `pendent`. | S'executa, per separat, `--hel`, `add --tit "Pràctica 2" --subject RS`, `edit --id 1 --stat completada`, `complete --i 1`, `list --sum --subject RS` o `list --summary --subject RS --key xar`. | Cada comanda acaba amb codi `2` i un error a `stderr`. La sortida estàndard és buida i el fitxer queda intacte. | RF-46 |

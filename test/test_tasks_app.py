@@ -856,3 +856,48 @@ def test_gs43_inicialitzacio_amb_filtres_combinats(projecte_aillat):
         ("--subject", "RS", "--keyword", "pràctica"),
         MISSATGE_SENSE_COINCIDENCIES,
     )
+
+
+def test_gs44_estat_invalid(projecte_aillat):
+    directori, ruta_dades = projecte_aillat
+    escriure_dades(ruta_dades, [tasca()])
+    original = ruta_dades.read_bytes()
+
+    sortida = executar_cli(
+        directori, "edit", "--id", "1", "--status", "en_curs"
+    )
+
+    assert sortida == (
+        "Error: estat no vàlid. Valors permesos: pendent, completada."
+    )
+    assert ruta_dades.read_bytes() == original
+
+
+@pytest.mark.parametrize(
+    "arguments",
+    [
+        ("--hel",),
+        ("add", "--tit", "Pràctica 2", "--subject", "RS"),
+        ("edit", "--id", "1", "--stat", "completada"),
+        ("complete", "--i", "1"),
+        ("list", "--sum", "--subject", "RS"),
+        ("list", "--summary", "--subject", "RS", "--key", "xar"),
+    ],
+)
+def test_gs45_opcions_abreujades(projecte_aillat, arguments):
+    directori, ruta_dades = projecte_aillat
+    escriure_dades(ruta_dades, [tasca()])
+    original = ruta_dades.read_bytes()
+
+    resultat = subprocess.run(
+        [sys.executable, "src/tasks_app.py", *arguments],
+        cwd=directori,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+    assert resultat.returncode == 2
+    assert resultat.stdout == ""
+    assert "error:" in resultat.stderr
+    assert ruta_dades.read_bytes() == original
