@@ -2,7 +2,7 @@
 
 ## 1. Visió general
 
-`tasks_app` és una aplicació de línia de comandes per gestionar tasques acadèmiques. Desa el registre localment a `data/tasks.json`. En tres sprints incorpora la creació i el llistat, la gestió de terminis i les consultes amb resum o filtres.
+`tasks_app` és una aplicació de línia de comandes per gestionar tasques acadèmiques amb persistència local a `data/tasks.json`.
 
 ## 2. Model de dades
 
@@ -24,11 +24,9 @@ L'`id` es manté en editar la tasca. L'estat admet els valors `pendent` (en crea
 
 ## 3. Especificació dels tres sprints
 
-Les comandes dels escenaris s'executen amb `python src/tasks_app.py`. Els requisits segueixen el patró SOPHIST «[condició] + el sistema tasks_app + ha de + [donar a l'estudiant la possibilitat de / ser capaç de] + verb en infinitiu + objecte + [detalls]».
+Les comandes dels escenaris s'executen amb `python3 src/tasks_app.py`.
 
 ### Sprint 1 · Creació i llistat
-
-L'estudiant pot afegir tasques i consultar el registre.
 
 **Històries d'usuari**
 
@@ -48,13 +46,11 @@ L'estudiant pot afegir tasques i consultar el registre.
 
 | ID | Atès que | Quan | Aleshores | Requisits |
 | --- | --- | --- | --- | --- |
-| GS-01 | El registre és buit. | `add --title "Pràctica 1" --subject RS` | Es desa la tasca amb ID 1 i estat `pendent`, i es mostra `Tasca [ID: 1] creada amb èxit`. | RF-01, RF-02, RF-03 |
+| GS-01 | `data/tasks.json` no existeix. | `add --title "Pràctica 1" --subject RS` | Es desa la tasca amb ID 1, títol `Pràctica 1`, assignatura `RS` i estat `pendent`, i es mostra `Tasca [ID: 1] creada amb èxit`. | RF-01, RF-02, RF-03 |
 | GS-02 | `data/tasks.json` encara no existeix. | `list` | Es mostra `Registre de tasques buit.` i es crea el fitxer amb `[]`. | RF-02, RF-43 |
 | GS-03 | Hi ha dues tasques pendents sense data límit, `Pràctica 1` (RS, ID 1) i `Examen parcial` (SO, ID 2), en aquest ordre al fitxer. | `list` | Es mostren, en aquest ordre, `[1] Pràctica 1 (RS) - estat: pendent` i `[2] Examen parcial (SO) - estat: pendent`, una per línia. | RF-04 |
 
 ### Sprint 2 · Data límit, edició i priorització
-
-L'estudiant pot editar i completar tasques. El llistat indica quines tasques pendents han vençut o vencen aviat.
 
 **Històries d'usuari**
 
@@ -119,8 +115,6 @@ Si una tasca té data límit, `list` afegeix ` - data límit: <YYYY-MM-DD>` al f
 
 ### Sprint 3 · Resum, filtratge i cerca
 
-L'estudiant pot consultar els recomptes del registre o localitzar tasques per assignatura i títol.
-
 **Històries d'usuari**
 
 - **US-09.** Com a estudiant, vull veure un resum per tal de saber com porto les tasques.
@@ -139,7 +133,7 @@ L'estudiant pot consultar els recomptes del registre o localitzar tasques per as
 | RF-29 | Quan l'estudiant executa `list --summary`, el sistema `tasks_app` ha de mostrar al resum el nombre de tasques completades. |
 | RF-30 | Quan l'estudiant executa `list --summary`, el sistema `tasks_app` ha de mostrar al resum el nombre de tasques pendents caducades segons els criteris del sprint 2. |
 | RF-31 | Quan l'estudiant executa `list --summary`, el sistema `tasks_app` ha de mostrar al resum el nombre de tasques pendents urgents segons els criteris del sprint 2. |
-| RF-32 | Quan s'executa `list --summary`, el sistema `tasks_app` ha d'excloure del resum les tasques completades dels recomptes de caducades i urgents. |
+| RF-32 | Quan s'executa `list --summary`, el sistema `tasks_app` ha d'excloure les tasques completades dels recomptes de caducades i urgents. |
 | RF-33 | El sistema `tasks_app` ha de donar a l'estudiant la possibilitat de filtrar per assignatura amb `list --subject ASSIGNATURA`. |
 | RF-34 | Quan s'indica `--subject`, el sistema `tasks_app` ha d'aplicar una coincidència exacta d'assignatura sense distingir majúscules de minúscules. |
 | RF-35 | El sistema `tasks_app` ha de donar a l'estudiant la possibilitat de cercar al títol amb `list --keyword PARAULA`. |
@@ -177,11 +171,11 @@ Resum de tasques:
 | GS-30 | `TASKS_TODAY=2026-06-15`. Hi ha tres tasques pendents: `Pràctica de Xarxes` (RS, ID 1, `2026-06-16`), `Xarxa avançada` (SO, ID 2, `2026-06-30`) i `Examen` (RS, ID 3, sense data límit). | `list --keyword xar` | Es mostren només `[1] Pràctica de Xarxes (RS) - estat: pendent - data límit: 2026-06-16 [URGENT]` i `[2] Xarxa avançada (SO) - estat: pendent - data límit: 2026-06-30`, una per línia. | RF-35, RF-36, RF-40, RF-42 |
 | GS-31 | El registre només conté `Pràctica 1`. | `list --keyword examen` | Es mostra `No s'han trobat tasques que compleixin els filtres.` | RF-35, RF-39 |
 | GS-32 | El registre és buit. | `list --keyword pràctica` | Es mostra `No s'han trobat tasques que compleixin els filtres.` | RF-35, RF-39 |
-| GS-33 | La referència és `2026-06-15` i hi ha quatre tasques pendents.<br>`1` Pràctica 1 (RS), venç el `2026-06-14`.<br>`2` Pràctica 2 (RS), venç el `2026-06-20`.<br>`3` Pràctica 3 (SO) i `4` Examen (RS), sense data límit. | `list --subject rs --keyword pràctica`<br>Es repeteix amb `list --keyword pràctica --subject rs`. | Les dues comandes mostren només aquestes dues línies, en aquest ordre.<br>`[1] Pràctica 1 (RS) - estat: pendent - data límit: 2026-06-14 [CADUCADA]`<br>`[2] Pràctica 2 (RS) - estat: pendent - data límit: 2026-06-20 [URGENT]` | RF-34, RF-36, RF-37, RF-40, RF-42 |
+| GS-33 | `TASKS_TODAY=2026-06-15`. Hi ha quatre tasques pendents.<br>`1` Pràctica 1 (RS), venç el `2026-06-14`.<br>`2` Pràctica 2 (RS), venç el `2026-06-20`.<br>`3` Pràctica 3 (SO) i `4` Examen (RS), sense data límit. | `list --subject rs --keyword pràctica`<br>Es repeteix amb `list --keyword pràctica --subject rs`. | Les dues comandes mostren només aquestes dues línies, en aquest ordre.<br>`[1] Pràctica 1 (RS) - estat: pendent - data límit: 2026-06-14 [CADUCADA]`<br>`[2] Pràctica 2 (RS) - estat: pendent - data límit: 2026-06-20 [URGENT]` | RF-34, RF-36, RF-37, RF-40, RF-42 |
 | GS-34 | Hi ha dues tasques pendents sense data límit, `1` Pràctica 1 (RS) i `2` Examen (SO). | `list --subject so --keyword pràctica` | Es mostra `No s'han trobat tasques que compleixin els filtres.` | RF-37, RF-39 |
-| GS-35 | El registre conté `Pràctica 1` (RS) o el fitxer encara no existeix. | `list --summary --subject RS` | Només es mostra `Error: --summary no es pot combinar amb --subject ni --keyword.` Si el fitxer no existeix, no es crea. | RF-38 |
-| GS-36 | El registre conté `Pràctica 1` (RS) o el fitxer encara no existeix. | `list --summary --keyword pràctica` | Només es mostra `Error: --summary no es pot combinar amb --subject ni --keyword.` Si el fitxer no existeix, no es crea. | RF-38 |
-| GS-37 | El registre conté `Pràctica 1` (RS) o el fitxer encara no existeix. | `list --summary --subject RS --keyword pràctica` | Només es mostra `Error: --summary no es pot combinar amb --subject ni --keyword.` Si el fitxer no existeix, no es crea. | RF-38 |
+| GS-35 | El registre conté `Pràctica 1` (RS) o el fitxer encara no existeix. | `list --summary --subject RS` | Només es mostra `Error: --summary no es pot combinar amb --subject ni --keyword.` Si el fitxer existeix, queda intacte; si no, no es crea. | RF-38 |
+| GS-36 | El registre conté `Pràctica 1` (RS) o el fitxer encara no existeix. | `list --summary --keyword pràctica` | Només es mostra `Error: --summary no es pot combinar amb --subject ni --keyword.` Si el fitxer existeix, queda intacte; si no, no es crea. | RF-38 |
+| GS-37 | El registre conté `Pràctica 1` (RS) o el fitxer encara no existeix. | `list --summary --subject RS --keyword pràctica` | Només es mostra `Error: --summary no es pot combinar amb --subject ni --keyword.` Si el fitxer existeix, queda intacte; si no, no es crea. | RF-38 |
 | GS-38 | `TASKS_TODAY=2026-06-15`. Hi ha tres tasques de RS: una de pendent amb data límit `2026-06-14`, una de completada amb data límit `2026-06-10` i una de pendent sense data. | `list --subject rs` | Les tres línies segueixen el format del sprint 2, sense capçalera. `[CADUCADA]` és l'única etiqueta i apareix a la primera línia. | RF-40 |
 | GS-39 | El registre conté `Pràctica 1` (RS, ID 1, estat `pendent`) sense data límit. | `list --subject rs --keyword pràctica` | Es mostra `[1] Pràctica 1 (RS) - estat: pendent` i el fitxer queda intacte. | RF-37, RF-40, RF-42 |
 | GS-40 | `data/tasks.json` encara no existeix. | `list --summary` | Es crea el fitxer amb `[]`. El resum mostra els cinc recomptes a zero. | RF-02, RF-26, RF-41 |

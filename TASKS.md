@@ -1,6 +1,6 @@
 # TASKS.md — Tasks_app
 
-Pla de treball i seguiment dels tres sprints. Les referències RF i GS corresponen als requisits i escenaris de [SPECIFICATIONS.md](./SPECIFICATIONS.md).
+Les referències RF i GS corresponen a [SPECIFICATIONS.md](./SPECIFICATIONS.md).
 
 **Estats de la llista.** `[ ]` pendent · `[/]` en curs · `[x]` completada i verificada.
 
